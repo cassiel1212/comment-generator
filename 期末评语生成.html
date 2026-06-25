@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>期末评语 · 温和定制工具</title>
+    <style>
+        :root {
+            --bg: #faf7f2;
+            --card-bg: #fffef9;
+            --text: #3e3831;
+            --muted: #8b7b68;
+            --accent: #b3925e;
+            --accent-light: #dcc8a3;
+            --border: #e3d7c4;
+            --chip-bg: #f5efe3;
+            --chip-active: #e0cfad;
+            --danger: #c47a5a;
+            --radius: 1.6rem;
+            --shadow: 0 10px 28px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.02);
+            --font-serif: 'Noto Serif SC', 'STSong', '华文宋体', 'Songti SC', '宋体', serif;
+            --font-sans: 'PingFang SC', 'Microsoft YaHei', '微软雅黑', system-ui, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3efe7;
+            font-family: var(--font-sans);
+            padding: 1.2rem 0.8rem 2.5rem;
+            display: flex;
+            justify-content: center;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 920px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 2.2rem;
+            padding: 1.8rem 1.8rem 2.2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 500;
+            font-size: 2.2rem;
+            color: #5f4f3b;
+            margin-bottom: 0.15rem;
+            letter-spacing: 1.5px;
+            font-family: var(--font-serif);
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 1.7rem;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #d9cdba;
+            padding-bottom: 0.9rem;
+            letter-spacing: 0.4px;
+        }
+
+        .section-label {
+            font-weight: 650;
+            color: #6b5a43;
+            margin: 1rem 0 0.4rem;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 88px;
+            padding: 0.8rem 1rem;
+            font-size: 0.92rem;
+            border: 1px solid #d4c5aa;
+            border-radius: 1rem;
+            background: #fffdf7;
+            font-family: inherit;
+            resize: vertical;
+            line-height: 1.55;
+            color: #4a4035;
+            transition: border 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(179, 146, 94, 0.08);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.6rem 1.6rem;
+            border-radius: 2.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+            border: 1px solid #cdb999;
+            background: #f1e7d8;
+            color: #4e3f2e;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background: #e4d2b6;
+            border-color: #b59564;
+        }
+        .btn-primary {
+            background: #c8af87;
+            border-color: #a78b63;
+            color: #2a2217;
+            font-weight: 650;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:hover {
+            background: #b99a6a;
+            border-color: #8a6d45;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #c7b494;
+            color: #5f4c33;
+        }
+        .btn-outline:hover {
+            background: #f7f0e4;
+        }
+        .btn-sm {
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            border-radius: 2rem;
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.4rem;
+        }
+        .hint {
+            font-size: 0.78rem;
+            color: #a39178;
+        }
+
+        /* 学生卡片列表 */
+        .student-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin: 0.8rem 0 1.4rem;
+        }
+        .student-chip {
+            background: var(--chip-bg);
+            border: 1px solid #d4c5aa;
+            padding: 0.5rem 1.1rem;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-weight: 500;
+            color: #5a4b37;
+            cursor: pointer;
+            transition: 0.18s;
+            font-size: 0.93rem;
+        }
+        .student-chip:hover {
+            border-color: #b3945f;
+            background: #ede1cc;
+        }
+        .student-chip.active {
+            background: #e0cfad;
+            border-color: #b3945f;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            font-weight: 650;
+        }
+        .student-chip .nickname-highlight {
+            font-weight: 700;
+            color: #5c4327;
+        }
+        .student-chip .tag-count-badge {
+            background: #b5946a;
+            color: #fff;
+            border-radius: 20px;
+            padding: 0.08rem 0.55rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            margin-left: 0.15rem;
+            letter-spacing: 0.2px;
+        }
+
+        /* 标签编辑面板 */
+        .tag-editor-panel {
+            background: #fdfbf5;
+            border-radius: 1.4rem;
+            padding: 1rem 1.2rem;
+            border: 1px solid #e2d4bb;
+            margin: 0.6rem 0 1rem;
+            display: none;
+        }
+        .tag-editor-panel.visible {
+            display: block;
+        }
+        .tag-category-block {
+            margin-bottom: 0.7rem;
+        }
+        .cat-title {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #8e7a60;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.3px;
+        }
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .tag-badge {
+            background: #fff;
+            border: 1px solid #dacaa8;
+            border-radius: 1.4rem;
+            padding: 0.28rem 0.75rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.15s;
+            color: #4f412e;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .tag-badge:hover {
+            border-color: #b5945f;
+            background: #fdf9f2;
+        }
+        .tag-badge.selected {
+            background: #c8ad83;
+            border-color: #9f814f;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* 评语展示 */
+        .comments-output {
+            margin-top: 1.8rem;
+            background: #fffef7;
+            border-radius: 1.4rem;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #e2d7c2;
+            min-height: 60px;
+        }
+        .comment-item {
+            padding: 0.85rem 0;
+            border-bottom: 1px dashed #dcd0b8;
+            line-height: 1.8;
+            font-size: 0.98rem;
+            font-family: var(--font-serif);
+            color: #3e3831;
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        .comment-item .nickname-prefix {
+            font-weight: 700;
+            color: #7a5f3e;
+            font-size: 1.1rem;
+            letter-spacing: 0.4px;
+        }
+        .empty-msg {
+            color: #b9aa91;
+            text-align: center;
+            font-style: italic;
+            padding: 1rem;
+            font-family: var(--font-sans);
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 1.2rem 1rem 1.5rem;
+                border-radius: 1.6rem;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .btn {
+                padding: 0.5rem 1.2rem;
+                font-size: 0.82rem;
+            }
+            .tag-badge {
+                padding: 0.22rem 0.6rem;
+                font-size: 0.74rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <h1>🌿 期末评语定制</h1>
+        <div class="subtitle">导入名单 · 选择标签 · 生成温暖评语</div>
+
+        <!-- 学生名单输入 -->
+        <div class="section-label">📋 学生名单</div>
+        <textarea id="studentInput" placeholder="每行一个学生，格式：姓名 爱称（可选）&#10;示例：&#10;张宇 小宇&#10;李思萌 萌萌&#10;王浩然&#10;（未写爱称则自动生成）">张宇 小宇
+            李思萌 萌萌
+            王浩然
+            陈一诺
+            赵天乐 乐乐</textarea>
+        <div class="flex-row">
+            <button class="btn" id="loadBtn">📥 加载名单</button>
+            <span class="hint">点击下方学生卡片为其选择标签</span>
+        </div>
+
+        <!-- 学生卡片区 -->
+        <div class="student-chips-wrap" id="studentChipsContainer"></div>
+
+        <!-- 标签编辑面板 -->
+        <div class="tag-editor-panel" id="tagEditorPanel">
+            <div class="section-label" style="margin-top:0;">🏷️ 为 <span id="currentStudentLabel" style="color:#7a5f3e;"></span> 选择标签</div>
+            <div id="tagPoolContainer"></div>
+            <div class="flex-row">
+                <button class="btn btn-primary btn-sm" id="confirmTagsBtn">✔️ 确认标签</button>
+                <button class="btn btn-outline btn-sm" id="cancelTagsBtn">↩ 返回</button>
+                <span class="hint">已选 <strong id="selectedCount">0</strong> 个</span>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="flex-row" style="margin-top:1.4rem;">
+            <button class="btn btn-primary" id="generateBtn">✨ 生成所有评语</button>
+            <button class="btn btn-outline" id="clearBtn">🗑 清空全部标签</button>
+            <button class="btn btn-outline btn-sm" id="copyBtn">📋 一键复制评语</button>
+        </div>
+
+        <!-- 评语展示 -->
+        <div class="comments-output" id="commentsOutput">
+            <div class="empty-msg">👆 加载名单并选择标签后，点击生成评语</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 标签库（严格按用户最新提供）====================
+            const TAG_LIBRARY = {
+                '性格特征': [
+                    '沉稳踏实，做事让人特别放心', '善良纯真，待人一片赤诚', '乐观向上，总能感染身边人',
+                    '心思细腻，善解人意', '独立自主，学习生活有主见', '坚韧执着，从不轻言放弃',
+                    '自信阳光，勇于展示自我', '谦虚低调，默默努力', '幽默风趣，班级的开心果',
+                    '热情大方，乐于分享', '正直勇敢，敢于担当', '温文尔雅，待人彬彬有礼',
+                    '活泼好动，充满少年朝气', '沉着冷静，遇事不慌', '有同理心，善解同学烦恼',
+                    '诚实守信，一诺千金', '责任心强，凡事尽心尽力', '懂得感恩，尊师敬长',
+                    '富有创造力，常有奇思妙想'
+                ],
+                '课堂表现': [
+                    '课堂专注力强，紧跟老师思路', '积极举手发言，表达清晰响亮', '思维活跃，常有独到见解',
+                    '善于合作探究，小组学习效率高', '笔记认真工整，习惯特别好', '敢于质疑，不盲目跟从',
+                    '回答问题时自信大方，声音洪亮', '听课特别入神，绝少受干扰', '偶尔走神，但提醒后能迅速调整',
+                    '课堂练习完成得又快又好', '乐于帮同学解答疑难，当小老师', '主动参与互动，能带动课堂气氛',
+                    '细心倾听他人发言，善于补充', '课前准备充分，进状态最快', '有时会讲小话，需要加强自律',
+                    '课堂纪律好，坐姿始终端正', '思维缜密，回答问题逻辑强', '学习热情持续高涨，难得',
+                    '勇于承认错误，并立刻改正', '好奇心强，总爱追问为什么'
+                ],
+                '作业与学习习惯': [
+                    '作业书写工整，卷面赏心悦目', '按时完成，从不拖拉', '遇到难题主动钻研，绝不放弃',
+                    '错题订正及时，善于总结方法', '热爱阅读，知识面特别广', '无论课堂还是作业，都能独立思考',
+                    '有问题及时请教，不积攒疑问', '学习计划性强，每日有条不紊', '主动拓展学习，常给自己加餐',
+                    '字迹进步空间大，但态度非常认真', '偶尔质量忽高忽低，需要稳住', '周末也能保持良好学习节奏',
+                    '善用碎片时间学习，效率极高', '小组作业中常承担核心任务', '帮同学听写、背诵，特别耐心',
+                    '面对难题有钻劲，不攻破不罢休', '复习预习已成习惯，成绩稳步上升', '对待家庭作业从不敷衍',
+                    '书包、书桌整理得整齐有序', '自律性强，令人称赞'
+                ],
+                '课间与人际交往': [
+                    '课间文明休息，从不追逐打闹', '与同学关系融洽，人缘特别好', '见校园垃圾主动捡起，公德心强',
+                    '见到老师礼貌问好，彬彬有礼', '课间常与同学探讨问题，氛围浓厚', '待人宽容，不爱斤斤计较',
+                    '善于倾听，是大家的知心伙伴', '懂得尊重同学', '协助管理课间纪律，很有责任感',
+                    '用幽默化解矛盾，情商特别高', '借文具、讲题都热心，乐于助人', '沟通能力好，能巧妙化解冲突',
+                    '能和不同性格的同学做朋友', '主动照顾班级的绿植', '发现同学情绪低落，主动安慰',
+                    '待人谦和有礼，让人如沐春风'
+                ],
+                '值日表现': [
+                    '值日一丝不苟，角落都干干净净', '经常提前到校，主动打扫', '分配任务合理，是出色值日组长',
+                    '工具摆放整齐，条理分明', '常帮请假同学完成值日，特别暖', '效率高、质量好，堪称卫生标兵',
+                    '督促大家爱护环境，责任感强', '后期检查仔细，关门窗断电从不忘'
+                ],
+                '班级事务参与': [
+                    '热心班级活动，忙前忙后不怕累', '班干部当得有模有样，以身作则', '收发作业及时准确，老师好帮手',
+                    '运动艺术节等，总是积极报名', '主动布置教室，为美化环境出力', '为班级发展献计献策，点子多',
+                    '集体荣誉感强，事事为班级争光', '关心同学，调解矛盾很有一手', '无私分享学习资料，一起进步',
+                    '临时任务交给他，毫无怨言', '善于发现班级小问题并及时反馈', '组织活动时，总能冒出金点子',
+                    '黑板报主力，才华横溢', '捐书捐物，爱心满满', '带头爱护公物、节约水电',
+                    '耐心帮助学习困难的同学', '总在传递正能量，凝聚人心'
+                ],
+                '路队表现': [
+                    '路队排头，步伐铿锵有力', '行进中从不交头接耳，严于律己', '主动帮老师整顿路队纪律',
+                    '喊口号声音最洪亮', '路队中以身作则，带动周围人', '精神饱满，走出班级最好风采',
+                    '严格遵守路线，从不擅自离队', '路队长管理得当，是得力助手'
+                ],
+                '跑操表现': [
+                    '跑操口号嘹亮，能振奋全班', '步伐节奏感强，领跑特别出色'
+                ]
+            };
+
+            // 所有标签的扁平集合（用于快速查找分类）
+            const ALL_TAGS_FLAT = [];
+            const TAG_TO_CATEGORY = {};
+            for (const [cat, tags] of Object.entries(TAG_LIBRARY)) {
+                tags.forEach(t => {
+                    ALL_TAGS_FLAT.push(t);
+                    TAG_TO_CATEGORY[t] = cat;
+                });
+            }
+
+            // ==================== 全局状态 ====================
+            let students = []; // [{ name, nickname, tags: [] }]
+            let currentStudentIdx = -1;
+
+            // DOM 引用
+            const studentInput = document.getElementById('studentInput');
+            const loadBtn = document.getElementById('loadBtn');
+            const chipsContainer = document.getElementById('studentChipsContainer');
+            const tagEditorPanel = document.getElementById('tagEditorPanel');
+            const currentStudentLabel = document.getElementById('currentStudentLabel');
+            const tagPoolContainer = document.getElementById('tagPoolContainer');
+            const confirmTagsBtn = document.getElementById('confirmTagsBtn');
+            const cancelTagsBtn = document.getElementById('cancelTagsBtn');
+            const selectedCountEl = document.getElementById('selectedCount');
+            const generateBtn = document.getElementById('generateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const commentsOutput = document.getElementById('commentsOutput');
+
+            // ==================== 爱称自动生成 ====================
+            function autoNickname(fullName) {
+                const t = fullName.trim();
+                if (!t) return '';
+                if (t.length === 2) return '小' + t[1];
+                if (t.length === 3) return t.slice(1);
+                if (t.length >= 4) return t.slice(2, 4);
+                return t;
+            }
+
+            function parseStudentList(text) {
+                const lines = text.split('\n').filter(l => l.trim() !== '');
+                return lines.map(line => {
+                    const parts = line.trim().split(/\s+/);
+                    const name = parts[0];
+                    const nickname = parts.length > 1 ? parts[1] : autoNickname(name);
+                    return { name, nickname, tags: [] };
+                });
+            }
+
+            // ==================== 渲染学生卡片 ====================
+            function renderChips() {
+                chipsContainer.innerHTML = '';
+                students.forEach((s, idx) => {
+                    const chip = document.createElement('div');
+                    chip.className = 'student-chip';
+                    if (idx === currentStudentIdx) chip.classList.add('active');
+                    chip.innerHTML =
+                        `<span>${s.name}</span><span class="nickname-highlight">(${s.nickname})</span><span class="tag-count-badge">${s.tags.length}标签</span>`;
+                    chip.addEventListener('click', () => openEditor(idx));
+                    chipsContainer.appendChild(chip);
+                });
+            }
+
+            // ==================== 标签编辑器 ====================
+            function openEditor(idx) {
+                if (idx < 0 || idx >= students.length) return;
+                currentStudentIdx = idx;
+                const s = students[idx];
+                currentStudentLabel.textContent = s.name + '（' + s.nickname + '）';
+                tagEditorPanel.classList.add('visible');
+                renderTagPool(s.tags);
+                updateSelectedCount();
+                renderChips();
+            }
+
+            function closeEditor() {
+                currentStudentIdx = -1;
+                tagEditorPanel.classList.remove('visible');
+                renderChips();
+            }
+
+            function renderTagPool(selectedTags) {
+                tagPoolContainer.innerHTML = '';
+                for (const [cat, tags] of Object.entries(TAG_LIBRARY)) {
+                    const block = document.createElement('div');
+                    block.className = 'tag-category-block';
+                    block.innerHTML = `<div class="cat-title">${cat}</div>`;
+                    const row = document.createElement('div');
+                    row.className = 'tag-row';
+                    tags.forEach(tagText => {
+                        const badge = document.createElement('span');
+                        badge.className = 'tag-badge';
+                        if (selectedTags.includes(tagText)) badge.classList.add('selected');
+                        badge.textContent = tagText;
+                        badge.addEventListener('click', () => {
+                            toggleTag(tagText, badge);
+                        });
+                        row.appendChild(badge);
+                    });
+                    block.appendChild(row);
+                    tagPoolContainer.appendChild(block);
+                }
+            }
+
+            function toggleTag(tagText, badgeEl) {
+                if (currentStudentIdx < 0) return;
+                const s = students[currentStudentIdx];
+                const pos = s.tags.indexOf(tagText);
+                if (pos > -1) {
+                    s.tags.splice(pos, 1);
+                    badgeEl.classList.remove('selected');
+                } else {
+                    s.tags.push(tagText);
+                    badgeEl.classList.add('selected');
+                }
+                updateSelectedCount();
+                renderChips();
+            }
+
+            function updateSelectedCount() {
+                if (currentStudentIdx >= 0) {
+                    selectedCountEl.textContent = students[currentStudentIdx].tags.length;
+                } else {
+                    selectedCountEl.textContent = '0';
+                }
+            }
+
+            // ==================== 评语生成引擎 ====================
+            function isImprovementTag(tag) {
+                const keywords = ['偶尔', '有时', '需要加强', '进步空间', '忽高忽低', '偶有'];
+                return keywords.some(kw => tag.includes(kw));
+            }
+
+            function tagToShortPhrase(tag) {
+                // 取逗号后的部分，若没有则取全部
+                if (tag.includes('，')) {
+                    const parts = tag.split('，');
+                    return parts[1] || parts[0];
+                }
+                return tag;
+            }
+
+            function improvementToAdvice(tag) {
+                const map = {
+                    '偶尔走神，但提醒后能迅速调整': '试着让注意力更持久一些',
+                    '有时会讲小话，需要加强自律': '课堂自律再强一点会更棒',
+                    '字迹进步空间大，但态度非常认真': '书写再工整些就更好了',
+                    '偶尔质量忽高忽低，需要稳住': '保持稳定的节奏会更出色',
+                    '偶有马虎需提醒，但态度很端正': '再多一份细致就完美了',
+                };
+                if (map[tag]) return map[tag];
+                if (tag.includes('偶尔')) return '试着在这方面更稳定些';
+                if (tag.includes('有时')) return '再加强一点自律就更棒了';
+                if (tag.includes('进步空间')) return '再打磨一下会更好';
+                if (tag.includes('忽高忽低')) return '保持稳定节奏会让你更出色';
+                return tag;
+            }
+
+            function generateOneComment(student, index) {
+                const { nickname, tags } = student;
+                if (!tags || tags.length === 0) {
+                    return `${nickname}，这学期你在默默积蓄力量。老师期待发现你更多闪光点，新学期试着更勇敢地展现自己吧。`;
+                }
+
+                // 分类标签
+                const personalityTags = [];
+                const positiveDetailTags = [];
+                const improvementTags = [];
+                const personalitySet = new Set(TAG_LIBRARY['性格特征'] || []);
+
+                tags.forEach(t => {
+                    if (personalitySet.has(t)) {
+                        personalityTags.push(t);
+                    } else if (isImprovementTag(t)) {
+                        improvementTags.push(t);
+                    } else {
+                        positiveDetailTags.push(t);
+                    }
+                });
+
+                // 选1个核心性格词
+                let coreTrait = '';
+                if (personalityTags.length > 0) {
+                    const picked = personalityTags[Math.floor(Math.random() * personalityTags.length)];
+                    coreTrait = picked.includes('，') ? picked.split('，')[0] : picked;
+                }
+
+                // 选2-3个具体表现
+                const detailPool = positiveDetailTags.length >= 2 ? positiveDetailTags : [...positiveDetailTags, ...
+                    personalityTags.filter(t => !(coreTrait && t.includes(coreTrait)))
+                ];
+                const shuffled = [...detailPool].sort(() => Math.random() - 0.5);
+                const selectedDetails = shuffled.slice(0, 3);
+                const detailPhrases = selectedDetails.map(t => tagToShortPhrase(t));
+
+                // 改进建议
+                let adviceText = '';
+                if (improvementTags.length > 0) {
+                    const advices = improvementTags.map(t => improvementToAdvice(t));
+                    adviceText = advices.join('，');
+                }
+
+                // 开头句式库（按学生序号轮换，避免相邻雷同）
+                const starterPool = [
+                    () => `${nickname}，你${coreTrait || '一直是个用心的孩子'}，`,
+                    () => `${nickname}，${coreTrait || '温和如你'}，`,
+                    () => `${nickname}，从日常点滴中能看到你${coreTrait || '的认真'}，`,
+                    () => `${nickname}，${coreTrait || '大家眼中的你'}，`,
+                    () => `${nickname}，作为班级里${coreTrait || '不可或缺的一员'}，`,
+                    () => `${nickname}，${coreTrait || '你身上有一种让人安心的力量'}，`,
+                ];
+                const starterIdx = index % starterPool.length;
+                const opening = starterPool[starterIdx]();
+
+                // 中间部分
+                let middle = '';
+                if (detailPhrases.length > 0) {
+                    middle = detailPhrases.join('，');
+                }
+                if (adviceText) {
+                    middle += (middle ? '；' : '') + adviceText;
+                }
+
+                // 结尾期待库
+                const expectations = [
+                    '期待你继续带着这份光亮坚定前行。',
+                    '新学期，老师相信你会绽放更耀眼的光芒。',
+                    '愿你保持热爱，脚踏实地奔赴下一场山海。',
+                    '继续加油吧，你比想象中更有力量。',
+                    '老师期待看到更自信从容的你。',
+                    '希望你在细节处再打磨，收获更多成长。',
+                    '相信你能在沉稳中积蓄更大的能量。',
+                    '期待你用自己独特的方式书写更精彩的故事。',
+                    '愿你眼中有光，脚下有路，步步踏实向前。',
+                    '新学期，让我们一起见证你新的蜕变。',
+                    '期待你在集体中继续发光发热，带动更多人。',
+                    '相信坚持会让你遇见更好的自己。',
+                ];
+                const expectation = expectations[Math.floor(Math.random() * expectations.length)];
+
+                // 拼接
+                let full = opening + (middle ? middle + '。' : '') + expectation;
+                // 字数控制（50-65字为宜）
+                if (full.length > 68) {
+                    const lastPeriod = full.lastIndexOf('。', 60);
+                    if (lastPeriod > 20) {
+                        full = full.substring(0, lastPeriod + 1) + expectation;
+                    }
+                }
+                return full;
+            }
+
+            // ==================== 按钮事件 ====================
+            loadBtn.addEventListener('click', () => {
+                const raw = studentInput.value.trim();
+                if (!raw) { alert('请先输入学生名单'); return; }
+                students = parseStudentList(raw);
+                currentStudentIdx = -1;
+                tagEditorPanel.classList.remove('visible');
+                renderChips();
+                commentsOutput.innerHTML = '<div class="empty-msg">👆 已加载学生，请点击卡片选择标签</div>';
+            });
+
+            confirmTagsBtn.addEventListener('click', closeEditor);
+            cancelTagsBtn.addEventListener('click', closeEditor);
+
+            clearBtn.addEventListener('click', () => {
+                if (students.length === 0) return;
+                if (confirm('确定清空所有学生的标签吗？此操作不可恢复。')) {
+                    students.forEach(s => s.tags = []);
+                    closeEditor();
+                    renderChips();
+                    commentsOutput.innerHTML = '<div class="empty-msg">标签已清空，请重新选择。</div>';
+                }
+            });
+
+            generateBtn.addEventListener('click', () => {
+                if (students.length === 0) { alert('请先加载学生名单'); return; }
+                const hasAnyTag = students.some(s => s.tags.length > 0);
+                if (!hasAnyTag) { alert('请至少为一位学生选择标签后再生成评语'); return; }
+                let html = '';
+                students.forEach((s, idx) => {
+                    const comment = generateOneComment(s, idx);
+                    html +=
+                        `<div class="comment-item"><span class="nickname-prefix">${s.nickname}</span>，${comment.replace(/^${s.nickname}，/, '')}</div>`;
+                });
+                commentsOutput.innerHTML = html || '<div class="empty-msg">暂无评语</div>';
+            });
+
+            copyBtn.addEventListener('click', () => {
+                const items = commentsOutput.querySelectorAll('.comment-item');
+                if (items.length === 0) { alert('请先生成评语'); return; }
+                let text = '';
+                items.forEach(item => {
+                    const prefix = item.querySelector('.nickname-prefix');
+                    const name = prefix ? prefix.textContent : '';
+                    const full = item.textContent || '';
+                    text += name + '，' + full.replace(name + '，', '').trim() + '\n\n';
+                });
+                navigator.clipboard.writeText(text.trim()).then(() => {
+                    alert('评语已复制到剪贴板！');
+                }).catch(() => {
+                    alert('复制失败，请手动选择复制。');
+                });
+            });
+
+            // ==================== 初始化 ====================
+            window.addEventListener('DOMContentLoaded', () => {
+                const def = studentInput.value.trim();
+                if (def) {
+                    students = parseStudentList(def);
+                    renderChips();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
